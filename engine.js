@@ -8,7 +8,7 @@ async function boot(){
     if(!r.ok)throw Error('Missing '+name+'.py');
     return [name+'.py',await r.text()];
   }));
-  importScripts(base+'pyodide.js');
+  const {loadPyodide} = await import(base+'pyodide.mjs');
   py=await loadPyodide({indexURL:base});
   postMessage({type:'phase',text:'Loading libraries…'});
   await py.loadPackage(['numpy','scipy','pywavelets','matplotlib','pycryptodome']);
@@ -42,7 +42,7 @@ def process(text):
 `);
   postMessage({type:'ready'});
 }
-onmessage=({data:m})=>{
+self.onmessage=({data:m})=>{
   try{
     py.globals.set('request_data',JSON.stringify(m));
     let result=JSON.parse(py.runPython('process(request_data)'));
@@ -52,3 +52,5 @@ onmessage=({data:m})=>{
   }
 };
 boot().catch(e=>postMessage({type:'fail',text:e.message}));
+
+

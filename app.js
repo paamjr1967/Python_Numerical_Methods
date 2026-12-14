@@ -194,7 +194,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').tex
 function start(){
  if(worker)worker.terminate();
  ready=busy=false;$('restart').hidden=true;$('run').disabled=true;$('status').textContent='Loading Python…';
- worker=new Worker('engine.js');
+ worker=new Worker('engine.js?v=110b',{type:'module'});
  function fail(msg){$('restart').hidden=false;$('status').textContent='Connection error';$('notice').textContent='Reconnect and restart. '+msg}
  worker.onerror=ev=>fail(ev.message);
  worker.onmessage=({data:m})=>{
@@ -224,4 +224,5 @@ function start(){
  };
 }
 $('restart').onclick=start;fill('1.1c');start();
+
 

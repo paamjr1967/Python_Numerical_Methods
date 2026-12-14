@@ -1,10 +1,24 @@
 # Python_Numerical_Methods
 
-**Version 1.0.0 • MIT • English user guide**
+**Version 1.1.0 · MIT · Advanced scientific calculator**
 
-A desktop and terminal laboratory for numerical methods. The 20 numerical groups and the graph menu contain 168 runnable entries. Some entries combine several operations or demonstrate one model. They are not a line-by-line port or a full reproduction of every algorithm in Numerical Recipes.
+[Open the calculator](https://paamjr1967.github.io/Python_Numerical_Methods/) · [Android and iPhone guide](Mobile.md) · [Methods and examples](Methods.md)
 
-[Method reference and example inputs](Methods.md)
+This Python calculator offers 287 entries across 20 numerical groups and a graph menu. Version 1.1.0 adds 119 entries to 1.0.0. The same calculation registry runs in the desktop app, the terminal and a WebAssembly browser worker. Each of the 152 numbered computational topics has a menu entry. Some entries expose several variants, and some specialise in a particular model. The count measures menu entries, not distinct algorithms.
+
+### What changed
+
+The new entries include pivoted Crout LU, rational interpolation, adaptive quadrature, Remez exchange, VEGAS and MISER, derivative-based optimisation, implicit QL and QR, a file-backed FFT, Burg prediction, bootstrap intervals, Cash–Karp, block relaxation, singular integral equations, full multigrid and multiprecision multiplication. The browser adds touch input, editable tables and a mathematical keypad.
+
+### Number display
+
+Use **Number format** and **Decimal places** in the desktop or mobile app. Select standard, fixed, scientific or engineering. Fixed and exponential modes accept 0 to 15 decimal places. Engineering uses exponents divisible by three. Formatting only changes displayed values. Saving a numerical record preserves the original result. Exact text, including multiprecision strings, is left unchanged.
+
+~~~text
+python pnm.py 9.3f --format engineering --places 5
+~~~
+
+The displayed value is 739.08513e-03. The standard terminal mode prints JSON. Use --out for the full record regardless of display format.
 
 ## 1. Install and start
 
@@ -16,7 +30,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe pnm.py --gui
 ```
 
-On Linux or macOS, use python3.12 -m venv .venv and replace the Windows interpreter path above with .venv/bin/python. Install Tk separately if python -m tkinter does not work. The tested environment is Windows, Python 3.12.14, Tk 8.6.12. Commands below use python for the environment interpreter.
+On Linux or macOS, use python3.12 -m venv .venv and replace the Windows interpreter path above with .venv/bin/python. Install Tk separately if python -m tkinter does not work. The tested environment is Windows, Python 3.12.14, Tk 8.6.12. Version 1.1.0 adds PyCryptodome for the block-cipher sequence demonstration. Install the current requirements after an upgrade. Commands below use python for the environment interpreter.
 
 ## 2. Run a calculation
 
@@ -29,7 +43,7 @@ Select a group and a method. Change any default, then choose **Run**. **Run and 
 
 ## 3. Paste a table
 
-Copy numeric cells without headers using Ctrl+C. In the **table** box press Ctrl+A, then Ctrl+V. Use one row per line. Tab-separated columns accept decimal commas. With spaces or commas as delimiters, use decimal points. Example for **3.3t** and **21.4**:
+On the desktop, click **Table editor** for point tables, vectors or matrices. Select one field, edit the cells and click **Apply to field**. Apply before changing fields. Reopen the editor for the next field. Alternatively, paste directly in the main window. Copy numeric cells without headers using Ctrl+C. In the **table** box press Ctrl+A, then Ctrl+V. Use one row per line. Tab-separated columns accept decimal commas. With spaces or commas as delimiters, use decimal points. Example for **3.3t** and **21.4**:
 
 ```text
 0	0
@@ -61,21 +75,37 @@ python -m unittest -v
 
 For case.json use {"formula":"exp(x)","n":64,"rule":"simpson","a":0,"b":1}. Only the input object is required. To replay a saved result, extract its inputs object. In the terminal menu enter the group, then the full ID. Press Enter for each default. Finish pasted tables with a blank line.
 
-The smoke check executes every default once. Unit tests cover selected reference values, input handling and plots. Some routines assume positive definite matrices, uniform spacing or well-conditioned data. A numerical answer alone does not guarantee convergence. Check domain, resolution, residual and sensitivity. Examples in groups 17 to 19 use specific kernels, boundary conditions and grids. The hash-based sequence in 7.5 is an illustrative substitute for a cipher-based generator. The row-column transform in 12.6 operates in memory.
+The smoke check executes every default once. Unit tests cover selected reference values, input handling and plots. Some routines assume positive definite matrices, uniform spacing or well-conditioned data. A numerical answer alone does not guarantee convergence. Check domain, resolution, residual and sensitivity. Examples in groups 17 to 19 use specific kernels, boundary conditions and grids. For cipher-based simulation use 7.5c. The older 7.5 remains a hash example. For a four-step transform with a temporary file use 12.6d. The original 12.6 uses row and column transforms. Browser files use virtual storage.
 
 ## 6. Updating GitHub
 
-For an empty repository, open https://github.com/paamjr1967/Python_Numerical_Methods and choose **uploading an existing file**. Select the source files, README.md, Licence.txt, requirements.txt and launcher together, then commit to main. Do not upload the virtual environment, caches or manuscript. For later updates clone the repository, change the files, run the checks and use:
+Clone the current repository once. For subsequent updates, start in a clean checkout and pull before editing.
 
-```text
+~~~text
+git clone https://github.com/paamjr1967/Python_Numerical_Methods.git
+cd Python_Numerical_Methods
 git pull --ff-only
+~~~
+
+After editing the registry, regenerate the catalog and run the checks. Use the Python environment described above.
+
+~~~text
+python catalog.py
+python pnm.py --check
+python -m unittest -v
 git status
 git add -u
-git commit -m "Update numerical methods and tests"
+git diff --cached --stat
+git commit -m "Update calculator, methods and documentation"
 git push origin main
-```
+~~~
 
-Add any new files explicitly with git add followed by their names. Tag the verified initial version once with git tag v1.0.0 and git push origin v1.0.0. Use a new version number for subsequent releases.
+Stage new source files individually. Keep private data, virtual environments and caches out of the commit. The root index.html is the GitHub Pages entry point. After a successful deployment, reload the page and verify a calculation. For a local browser test run python -m http.server 8000 --bind 127.0.0.1 from the repository folder and open http://127.0.0.1:8000/. Opening the HTML directly from a file manager does not provide an HTTP origin for the worker.
+
+## 7. Scope of verification
+
+The desktop reference environment uses the versions pinned in requirements.txt. The web worker uses Pyodide 314.0.8, including the NumPy, SciPy, Matplotlib, PyWavelets and PyCryptodome builds supplied for that runtime. The same tests can be run in a WebAssembly harness. Browser startup, memory limits and plot handling depend on the device. Scientific results should be checked independently before use.
 
 The chapter sequence follows Press, Teukolsky, Vetterling and Flannery, Numerical Recipes, second edition. This package contains independently written examples and calls to NumPy, SciPy, Matplotlib and PyWavelets. No legacy source is distributed.
+
 

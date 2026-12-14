@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102d37"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Python_Numerical_Methods · Advanced calculator</title>
+<link rel="stylesheet" href="mobile.css">
+</head><body>
+<header><div class="wrap brand"><b class="mark">∑</b><div><strong>Numerical Methods</strong><small>Advanced calculator · 1.1.0</small></div><a href="https://github.com/paamjr1967/Python_Numerical_Methods#readme" target="_blank" rel="noopener">Guide ↗</a></div></header>
+<main class="wrap">
+<nav id="quick" aria-label="Shortcuts"></nav>
+<div class="layout"><div>
+<section class="panel">
+<label for="find">Find a calculation</label>
+<input id="find" type="search" placeholder="Search by name or ID" autocomplete="off">
+<select id="group" aria-label="Group"></select><select id="method" aria-label="Method"></select>
+<div class="line"><span id="number"></span><h1 id="title"></h1></div>
+<p id="help"></p>
+<div id="fields"></div>
+<div id="assist" hidden><button data-op="sign">±</button><button data-op="exponent">×10ⁿ</button><button data-op="clear">Clear</button><button data-op="next">Next →</button></div>
+<div class="formats"><label>Number format<select id="style"><option value="standard">Standard</option><option value="fixed">Fixed</option><option value="scientific">Scientific</option><option value="engineering">Engineering</option></select></label><label>Decimals<select id="places"></select></label></div><div class="actions"><button id="reset">Reset</button><button class="primary" id="run" disabled>Calculate <b>=</b></button></div>
+</section></div>
+<aside><section class="panel answer" id="result">
+<div class="line"><strong>Result</strong><span id="status" role="status">Loading menu…</span></div>
+<output id="out" aria-live="polite">—</output><img id="plot" hidden alt="Calculated plot">
+<div class="line" id="tools" hidden><button id="copy">Copy result</button><a id="save" download>Save</a></div>
+</section>
+<p class="note" id="notice">Python runs on this device. The first load downloads scientific libraries. Keep this tab open.</p>
+<button id="restart" hidden>Restart Python</button>
+<details><summary>Input tips</summary><p>Use a decimal comma or point in a numeric cell. For tables, paste tab-separated columns from a spreadsheet. Use one row per line. Angles are in radians. Use * for multiplication and ^ for powers.</p><p>On iPhone use Safari → Share → Add to Home Screen. On Android use Chrome → Menu → Add to Home screen. Internet access is required.</p></details>
+</aside></div>
+<footer>Python_Numerical_Methods · <a href="https://github.com/paamjr1967/Python_Numerical_Methods/blob/main/Methods.md">Method reference ↗</a></footer></main>
+<script src="catalog.js"></script><script src="app.js"></script></body></html>
+

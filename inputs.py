@@ -19,6 +19,7 @@ FUN.update(abs=abs, ln=math.log)
 
 
 def expression(source, variables=("x",)):
+    variables = tuple(variables)
     if not isinstance(source, str) or not 0 < len(source) <= 512:
         raise ValueError("Supply 1 to 512 characters")
     try:

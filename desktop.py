@@ -1,6 +1,7 @@
 """Tk desktop menu for local interactive sessions."""
 
 import json
+from display import present
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
@@ -9,8 +10,8 @@ import matplotlib.pyplot as plt
 
 def launch(registry, chapters, run):
     root = tk.Tk()
-    root.title("Python_Numerical_Methods   /   1.0.0")
-    root.geometry("900x690")
+    root.title("Python_Numerical_Methods   /   1.1.0")
+    root.geometry("940x780")
     root.columnconfigure(0, weight=1)
     root.rowconfigure(6, weight=1)
     ttk.Label(
@@ -30,17 +31,43 @@ def launch(registry, chapters, run):
     fields.columnconfigure(1, weight=1)
     ttk.Label(
         root,
-        text="Paste numeric rows with Ctrl+V. Use explicit multiplication, e.g. 2*sin(x). Graphs open in a separate window.",
-    ).grid(row=4, column=0, sticky="w", padx=20)
+        text="Paste rows with Ctrl+V. Use 2*sin(x).",
+    ).grid(row=4, column=0, sticky="e", padx=20)
     bar = ttk.Frame(root)
     bar.grid(row=5, column=0, sticky="ew", padx=20, pady=8)
     output = tk.Text(root, height=9, wrap="word", font=("Consolas", 11), bg="#eff6f7")
     output.grid(row=6, column=0, sticky="nsew", padx=20, pady=(0, 15))
     widgets = {}
+    history = [None]
+    formats = ttk.Frame(root)
+    formats.grid(row=4, column=0, sticky="w", padx=20)
+    ttk.Label(formats, text="Number format").pack(side="left")
+    style = ttk.Combobox(
+        formats,
+        state="readonly",
+        values=["standard", "fixed", "scientific", "engineering"],
+        width=15,
+    )
+    style.current(0)
+    style.pack(side="left", padx=6)
+    ttk.Label(formats, text="Decimal places").pack(side="left")
+    places = ttk.Combobox(formats, state="readonly", values=list(range(16)), width=4)
+    places.current(4)
+    places.pack(side="left", padx=6)
+
+    def refresh(event=None):
+        if history[0] is None:
+            return
+        output.delete("1.0", "end")
+        output.insert("end", present(history[0], style.get(), int(places.get())))
+
+    for ctrl in [style, places]:
+        ctrl.bind("<<ComboboxSelected>>", refresh)
 
     def select(event=None):
         for w in fields.winfo_children():
             w.destroy()
+        history[0] = None
         widgets.clear()
         for j, (k, d) in enumerate(registry[method.get().split()[0]][2].items()):
             ttk.Label(fields, text=k).grid(row=j, column=0, sticky="nw", padx=(0, 20))
@@ -68,7 +95,11 @@ def launch(registry, chapters, run):
             for k, v in registry.items()
             if k.split(".")[0] == group.get().split()[0]
         ]
-        method.current(0)
+        method.current(
+            next(
+                (i for i, t in enumerate(method["values"]) if t.startswith("1.1c ")), 0
+            )
+        )
         select()
 
     def calculate(save=False):
@@ -81,7 +112,11 @@ def launch(registry, chapters, run):
             v = run(key, data)
             graph = isinstance(v, plt.Figure)
             output.delete("1.0", "end")
-            output.insert("end", "Graph ready" if graph else v)
+            history[0] = None if graph else v
+            if graph:
+                output.insert("end", "Graph ready")
+            else:
+                refresh()
             if save:
                 name = filedialog.asksaveasfilename(
                     defaultextension=".png" if graph else ".json"
@@ -116,8 +151,17 @@ def launch(registry, chapters, run):
         text="Equation editor",
         command=lambda: editor(root, widgets.get("formula", widgets.get("model"))),
     ).pack(side="left", padx=3)
+    from grid_editor import edit_grid
+
+    ttk.Button(
+        bar,
+        text="Table editor",
+        command=lambda: edit_grid(
+            root, widgets, registry[method.get().split()[0]][2], method.get().split()[0]
+        ),
+    ).pack(side="left", padx=3)
     group.bind("<<ComboboxSelected>>", change)
     method.bind("<<ComboboxSelected>>", select)
-    group.current(20)
+    group.current(0)
     change()
     root.mainloop()

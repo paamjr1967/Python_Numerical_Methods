@@ -5,7 +5,7 @@ from inputs import expression
 
 
 def typeset(source):
-    expression(source, tuple("xyztabcdef"))
+    expression(source, tuple("xyztabcdefuv"))
 
     def tex(node):
         if isinstance(node, ast.Constant):

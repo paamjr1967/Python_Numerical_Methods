@@ -1,4 +1,4 @@
-"""Python_Numerical_Methods 1.0.0. Run python pnm.py for the menu."""
+"""Python_Numerical_Methods 1.1.0. Run python pnm.py for the menu."""
 
 import sys, json, argparse, math, heapq, zlib, hashlib, decimal, inspect
 from collections import Counter
@@ -104,10 +104,13 @@ for k, (label, f) in enumerate(
         ("LU solve", lambda A, b: la.lu_solve(la.lu_factor(A), b)),
         ("Banded solve", lambda A, b: la.solve_banded((1, 1), A, b)),
         ("Mixed precision refinement", refine),
-        ("SVD least squares", lambda A, b: la.lstsq(A, b, lapack_driver="gelsd")[0]),
+        (
+            "SVD least squares",
+            lambda A, b: la.lstsq(arr(A), arr(b), lapack_driver="gelsd")[0],
+        ),
         ("Sparse solve", lambda A, b: sparse.linalg.spsolve(sparse.csr_matrix(A), b)),
         ("Toeplitz solve", lambda A, b: la.solve_toeplitz(A, b)),
-        ("Cholesky solve", lambda A, b: la.cho_solve(la.cho_factor(A), b)),
+        ("Cholesky solve", lambda A, b: la.cho_solve(la.cho_factor(arr(A)), arr(b))),
         ("QR solve", lambda A, b: la.solve_triangular(la.qr(A)[1], la.qr(A)[0].T @ b)),
     ],
     1,
@@ -1124,6 +1127,13 @@ for k, m in enumerate(["curve", "surface", "scatter", "spline", "cloud"], 1):
 chapters.append("Graphs")
 
 
+from display import present
+from variants import items
+
+for key, (label, fn, options) in items.items():
+    add(key, label, fn, **options)
+
+
 def native(v):
     if isinstance(v, np.ndarray):
         return native(v.tolist())
@@ -1149,7 +1159,7 @@ def run(key, params):
     if result is None:
         raise ArithmeticError("No feasible solution")
     return json.dumps(
-        dict(version="1.0.0", id=key, method=name, inputs=data, result=native(result)),
+        dict(version="1.1.0", id=key, method=name, inputs=data, result=native(result)),
         indent=2,
         ensure_ascii=False,
         allow_nan=False,
@@ -1165,6 +1175,12 @@ def main():
     p.add_argument("--list", action="store_true")
     p.add_argument("--check", action="store_true")
     p.add_argument("--gui", action="store_true")
+    p.add_argument(
+        "--format",
+        choices=["standard", "fixed", "scientific", "engineering"],
+        default="standard",
+    )
+    p.add_argument("--places", type=int, choices=range(16), default=4)
     a = p.parse_args()
     if a.gui:
         from desktop import launch
@@ -1198,7 +1214,7 @@ def main():
             if a.out:
                 a.out.write_text(v, encoding="utf8")
             else:
-                print(v)
+                print(v if a.format == "standard" else present(v, a.format, a.places))
         elif a.out:
             v.savefig(a.out, dpi=200)
         else:
@@ -1227,7 +1243,7 @@ def main():
                     data[field] = s if isinstance(default, str) else json.loads(s)
             v = run(k, data)
             if isinstance(v, str):
-                print(v)
+                print(v if a.format == "standard" else present(v, a.format, a.places))
             else:
                 plt.show()
         except Exception as e:
